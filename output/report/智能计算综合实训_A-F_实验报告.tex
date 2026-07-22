@@ -1,0 +1,509 @@
+% !TeX program = xelatex
+% Compile from this directory:
+%   xelatex -interaction=nonstopmode 智能计算综合实训_A-F_实验报告.tex
+%   xelatex -interaction=nonstopmode 智能计算综合实训_A-F_实验报告.tex
+\documentclass[UTF8,zihao=-4,a4paper]{ctexart}
+
+\usepackage[a4paper,top=2.3cm,bottom=2.2cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{microtype}
+
+\definecolor{ReportBlue}{HTML}{2E74B5}
+\definecolor{ReportDark}{HTML}{1F2937}
+\definecolor{ReportGray}{HTML}{667085}
+\definecolor{ReportLight}{HTML}{F2F4F7}
+\definecolor{ReportPale}{HTML}{EAF2F8}
+\hypersetup{colorlinks=true,linkcolor=ReportBlue,urlcolor=ReportBlue,citecolor=ReportBlue,pdfauthor={智能计算综合实训},pdftitle={A-F 图像智能系统完整实验报告}}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\setlist{itemsep=0.25em,topsep=0.35em}
+\renewcommand{\arraystretch}{1.25}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\color{ReportBlue}智能计算综合实训｜A--F 视觉工作台}
+\fancyfoot[R]{\small\color{ReportGray}第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ReportBlue}\leaders\hrule height \headrulewidth\hfill}}
+
+\newcommand{\metric}[2]{\begin{minipage}[c][2.1cm][c]{0.29\textwidth}\centering{\color{ReportBlue}\bfseries\Large #1}\\[2mm]{\small\color{ReportGray}#2}\end{minipage}}
+\newcommand{\reportfig}[3][0.96\linewidth]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=#1]{\detokenize{../../#2}}
+  \caption{#3}
+  \end{figure}}
+\newcommand{\callout}[2]{%
+  \begin{center}\colorbox{ReportPale}{\parbox{0.93\linewidth}{\textbf{\color{ReportBlue}#1}\quad #2}}\end{center}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{titlepage}
+  \vspace*{1.6cm}
+  {\color{ReportBlue}\bfseries\Large 智能计算综合实训\par}
+  \vspace{0.8cm}
+  {\color{ReportDark}\bfseries\fontsize{30}{38}\selectfont A--F 图像智能系统\\完整实验报告\par}
+  \vspace{0.5cm}
+  {\color{ReportGray}\large 分割｜风格迁移｜有向检测｜可解释性｜数据增强｜小样本生成\par}
+  \vspace{0.6cm}
+  {\color{ReportBlue}\rule{\textwidth}{2pt}}
+  \vspace{1.0cm}
+
+  \noindent\metric{97.15\%}{A：掩膜框内精度}\hfill
+  \metric{0.9490}{C：测试集旋转 mAP@0.5}\hfill
+  \metric{100\%}{F：标签哈希一致率}
+
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{课程：} & 智能计算综合实训\\[2mm]
+    \textbf{学生：} & \underline{\hspace{7cm}}\\[2mm]
+    \textbf{学号/班级：} & \underline{\hspace{7cm}}\\[2mm]
+    \textbf{完成日期：} & 2026 年 7 月 17 日
+  \end{tabular}
+  \vspace{1.5cm}
+
+  \begin{flushright}\small\color{ReportGray}版本 2.0｜基于 HRSC2016 与 Oxford-IIIT Pet 全量数据闭环验收\end{flushright}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\section*{摘要}
+\addcontentsline{toc}{section}{摘要}
+
+本项目围绕课程技术文档的六类视觉任务，构建了一套统一、可运行、可追溯的 A--F 图像智能工作台。项目不采用“三选一”裁剪，而是完整实现高精度前景分割、快速神经风格迁移、旋转目标检测、错误归因与可解释性、数据清洗增强以及小样本图像生成。正式实验同时使用完整 HRSC2016 船舶遥感数据和完整 Oxford-IIIT Pet 宠物数据：前者支撑遥感检测、解释、增强与生成；后者的 7390 组图像--trimap 全部经过哈希与标注审计，任务 A 使用其中 7335 组可靠像素监督，任务 B 使用全部 7390 张图进行跨类别批量风格迁移。模型训练、验证、错误分析和质量门禁均基于真实落盘产物。
+
+核心结果包括：Oxford-IIIT Pet 全量 7390 个图像--trimap 对通过逐文件哈希审计，隔离 55 个不可靠像素标注后，DeepLabV3-ResNet50 在 1468 张有效验证图上取得 $\mathrm{mIoU}=0.9853$、Dice=0.9901、Boundary F1=0.9464；同一数据集全部 5913/1477 张 train/val 图完成 ONNX Runtime CUDA 风格迁移，平均前向耗时分别为 5.99/6.18 ms/图。Rotated YOLOv8 在 453 张正式测试图上取得自定义精确旋转 IoU 的 $\mathrm{mAP}@0.5=0.9490$、$\mathrm{mAP}@0.5{:}0.95=0.6764$；检测提示 MobileSAM 的示例掩膜框内精度达到 97.15\%；增强数据审计为 0 错误、0 重复，436 张训练原图各生成两份增强样本，训练集扩充到 1308 张；几何不变风格生成的 200 张标签哈希一致率为 100\%。任务 F 还以网上下载并校验的 AFHQ Cat/Dog 权重为起点，在本地 Oxford-IIIT Pet 猫/狗数据上分别完成 1 kimg 迁移微调；同一 64 个种子与同一 64 张真实验证图的受控对比中，猫 FID/KID 下降 0.82\%/3.68\%，狗下降 1.33\%/3.45\%，最近邻 SSIM 同时提高。结构质量仍以逐图客观诊断、1--5 分人工复核与质量门禁为最终准入依据。
+
+\callout{结论}{A--F 代码、模型、指标、图像、溯源、桌面界面和自动验收已形成闭环；技术文档中的演示视频为可选项，需要最终提交前由用户实际录制。}
+
+\subsection*{关键结果}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{p{0.8cm}YY}
+\toprule
+\textbf{任务} & \textbf{核心实现} & \textbf{已验证结果}\\
+\midrule
+A & MobileSAM + Pet DeepLabV3，Alpha/Poisson & Pet mIoU 0.9853；Dice 0.9901；Boundary F1 0.9464\\
+B & 前馈风格网络，批处理/摄像头 & Pet 7390 张全量完成；均值 5.99/6.18 ms/图\\
+C & Rotated YOLOv8，精确旋转 IoU & test mAP50 0.9490；mAP50--95 0.6764\\
+D & TP/FP/FN，Eigen-CAM & test TP 1172 / FP 222 / FN 56\\
+E & 清洗、同步 OBB 增强、溯源 & 0 错误；0 重复；训练图 1308\\
+F & 风格生成主线，GAN 对照 & 标签哈希 100\%；GAN 拒绝\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{需求理解与总体设计}
+
+\subsection{技术文档要求映射}
+\begin{longtable}{p{0.8cm}p{4.5cm}p{4.2cm}p{4.6cm}}
+\toprule
+\textbf{任务} & \textbf{文档要求} & \textbf{实现模块} & \textbf{结果证据}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{任务} & \textbf{文档要求} & \textbf{实现模块} & \textbf{结果证据}\\
+\midrule
+\endhead
+A & 分割、羽化、融合、对比图 & \texttt{segmentation.py}、\texttt{pet\_segmentation.py} & \texttt{runs/segmentation/}\\
+B & 快速风格、可调参数、实时/批量 & \texttt{style\_transfer.py} & \texttt{runs/style/}\\
+C & 有向框训练、可视化、旋转 mAP & \texttt{detector.py}、\texttt{evaluation.py} & \texttt{runs/hrsc/}\\
+D & FP/FN、热力图、归因与改进 & \texttt{analysis.py}、\texttt{explainability.py} & \texttt{runs/hrsc/test\_analysis/}\\
+E & 清洗、同步增强、标准格式、溯源 & \texttt{augmentation.py} & \texttt{hrsc2016\_augmented/}\\
+F & 生成、质量指标、人工筛选、溯源 & \texttt{generation.py} & \texttt{runs/generation/}\\
+\bottomrule
+\end{longtable}
+
+\subsection{系统架构}
+
+系统采用“数据层---算法层---服务层---交付层”四层结构。数据层统一管理 HRSC/DOTA 图像、Oxford-IIIT Pet 图像与 trimap、YOLO OBB、COCO 多边形和逐文件 SHA-256 溯源；算法层分别封装 A--F 模型；服务层提供 argparse CLI、后台工作线程，以及三个结果优先实验页和一个独立参数设置页组成的 PySide6 前端；交付层保存模型、PNG/JSON/CSV/Markdown、LaTeX 与机器可读验收结果。各长流程可独立重跑，失败不会破坏已完成产物。
+
+\begin{itemize}
+  \item \textbf{可靠下载：}HTTP Range 续传、重试、跨进程锁、临时文件和 SHA-256。
+  \item \textbf{可靠写入：}JSON、检查点与溯源记录采用临时文件后原子替换。
+  \item \textbf{可恢复训练：}GAN 保存模型、优化器、EMA、epoch 与随机数生成器状态。
+  \item \textbf{可审计质量：}A--F 分别设置几何代理、耗时、mAP、错误统计、数据审计和生成门禁。
+\end{itemize}
+
+\subsection{环境与数据}
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{p{4cm}Y}
+\toprule
+\textbf{项目} & \textbf{配置}\\
+\midrule
+操作系统 & Windows 11（10.0.26200）\\
+Python / PyTorch & Python 3.12.10 / PyTorch 2.11.0+cu128\\
+GPU & NVIDIA GeForce RTX 5070 Laptop GPU\\
+正式数据 & HRSC2016：1070 张图、2976 个船舶实例\\
+数据划分 & train 436/1207；val 181/541；test 453/1228（图/实例）\\
+像素标注数据 & Oxford-IIIT Pet：7390 张图与 7390 张 trimap，37 个宠物品种\\
+宠物原始划分 & train 5913；val 1477（任务 B 全量使用）\\
+任务 A 质量筛选 & train 5867；val 1468；隔离 55 个不可靠像素标注\\
+辅助数据 & DOTA8（流程联调）与 DOTA-v1 原始包接口\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{任务 A：前景分割与背景融合}
+
+\subsection{方法}
+
+任务 A 提供两条互补主线。遥感船舶主线使用训练好的 OBB 检测器自动产生旋转框与正负点，再调用 MobileSAM；后处理先用扩大 8\% 的旋转框裁剪概率图，再对裁剪结果做连通域分析，仅保留包含船体中心的区域，从机制上抑制码头、岸线等相邻结构。Oxford-IIIT Pet 主线则微调带 ImageNet/COCO 预训练权重的 DeepLabV3-ResNet50，直接学习真实像素掩膜。全量审计发现 41 个样本不在官方 \texttt{list.txt}，并发现官方列表内另有 14 张 trimap 不含任何前景像素；这 55 张不可靠监督被隔离而不是错误标成背景，任务 A 使用余下 5867/1468 张 train/val。原始 trimap 中类别 1 映射为前景、类别 2 映射为背景、类别 3 作为忽略边界（\texttt{ignore\_index=255}），避免不确定轮廓污染监督。训练采用同步随机裁剪与翻转、AdamW、主干/分类头分层学习率、AMP、梯度裁剪、最佳与末轮原子检查点，并计算前景/背景 IoU、mIoU、Dice、Precision、Recall、像素准确率和 2 像素容差 Boundary F1。两条主线最终都经形态学开闭运算和高斯羽化得到 Alpha，并同时支持 Alpha 与 Poisson 融合。
+
+\reportfig{runs/segmentation/hrsc_sam_alpha/comparison.png}{原图、实际背景、SAM 掩膜、RGBA 前景与 Alpha 融合五联结果}
+
+\subsection{定量结果与边界}
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{p{4cm}p{3cm}Y}
+\toprule
+\textbf{指标} & \textbf{结果} & \textbf{解释}\\
+\midrule
+单图耗时 & 825.75 ms & OBB 检测器 + MobileSAM，CUDA\\
+显存峰值 & 293.24 MB & 本次分割阶段峰值\\
+框内掩膜精度 & 0.9715 & 掩膜落在 OBB 内的比例\\
+OBB 面积覆盖 & 0.7080 & 船体不应填满旋转矩形，属保守代理\\
+掩膜--OBB IoU & 0.6936 & 不是像素级语义 mIoU\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+HRSC2016 只提供旋转检测框，不提供像素掩膜，因此船舶结果仅报告几何代理，不能被表述为真实像素级 mIoU。为补齐严格语义精度评估，本项目引入 Oxford-IIIT Pet 全量真实 trimap；其验证结果独立报告 mIoU、Dice 和 Boundary F1，不把两种标注体系的数字混为一谈。
+
+\input{generated/oxford_pet_a_results.tex}
+
+\subsection{两种融合模式}
+
+Alpha 适合保持船体纹理和几何边缘，是默认交付结果；Poisson 使用 OpenCV \texttt{seamlessClone} 缓和颜色差异，在纯渐变背景上可能出现偏软或半透明感，因此作为可选创意融合，不替代 Alpha 主结果。
+
+\reportfig{runs/segmentation/hrsc_sam_poisson/comparison.png}{Poisson 融合结果（作为可选模式保留）}
+
+\clearpage
+\section{任务 B：快速神经风格迁移}
+
+\subsection{前馈推理与控制}
+
+系统使用已训练 ONNX/T7 前馈网络，一次前向传播即生成结果，不针对每张输入反向优化。前端提供 5 个预训练风格的可编辑下拉选择、0--100 强度滑块和内容保留滑块。由于 OpenCV DNN 无法导出 ONNX 解码器中间张量，内容注入采用可审计的拉普拉斯重建金字塔：1 层恢复细边缘，增加到 5 层时逐级恢复更粗尺度结构。空间控制把白色掩膜区域应用主风格、黑色区域应用第二风格。摄像头逐帧模式可选 Farneback 光流对齐或 EMA 平滑，均在 PySide6 内显示原图、参考图和结果三联画面。
+
+\reportfig{runs/style/hrsc_gpu_demo/100000003_mosaic-9_triptych.png}{原图、mosaic 参考风格与前馈迁移结果}
+
+\reportfig{runs/style/oxford_pet_demo/Abyssinian_10_mosaic-9_triptych.png}{Oxford-IIIT Pet 示例：原始宠物、mosaic 参考风格与迁移结果}
+
+\reportfig{runs/style/hrsc_spatial_demo/100000003_mosaic-9_triptych.png}{空间双风格：SAM 掩膜内使用 mosaic、掩膜外使用 candy}
+
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{p{4.4cm}Y}
+\toprule
+\textbf{参数/指标} & \textbf{值}\\
+\midrule
+模型 & \texttt{mosaic-9.onnx}（6.73 MB）\\
+强度 / 内容保留 / 注入层数 & 0.9 / 0.15 / 2\\
+首次内核预热 & 本次 271.3 ms（首次安装后的冷启动曾观测约 4.9 s）\\
+稳态前向耗时 & 4.533 ms/帧（ONNX Runtime CUDA，正式单图清单）\\
+GPU 显存 & 655.84 MB（Windows WDDM 整卡回退口径）\\
+工程输出 & 结果图、三联图、批量网格、\texttt{style\_manifest.json} 和逐图清单\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+本模型的 ONNX 输入固定为 $224\times224$，运行时自动缩放输入并将结果恢复至原分辨率；该限制换取了 RTX 5070 上的毫秒级稳态前向。冷启动包括 CUDA 图优化和内核加载，不能与连续视频帧混为同一延迟口径。工业部署应另外报告端到端摄像头采集、缩放、光流、渲染的 P50/P95 延迟。
+
+完整 HRSC2016 测试目录 453 张的批量纯前向均值、中位数和 P95 分别为 17.17、19.99 和 26.28 ms，最小/最大为 2.51/30.27 ms；批处理额外输出原图、参考图、结果的对比网格与逐图 JSON 记录。Oxford-IIIT Pet 同样使用同一前馈模型和参数处理全部 5913 张训练图及 1477 张验证图，分别保存清单与对比网格，从而验证 37 个品种、多尺度主体和复杂自然背景下的批量适用性；该过程不将验证图用于任务 A 训练。前端任务 B 性能卡直接显示单图或批量的 ms/帧、P95、推理后端与 GPU 峰值显存；Windows WDDM 无法提供稳定的进程级显存时，明确标记为“整块 GPU 占用（包含其他进程）”，不将其误报为模型独占显存。
+
+\input{generated/oxford_pet_b_results.tex}
+
+摄像头 0 的 640$\times$480 双帧光流链路已实测通过，第二帧模型前向 2.862 ms；为避免保存私人画面，验证帧测试后删除，只保留无图像的性能 JSON。
+
+\clearpage
+\section{任务 C：有向目标检测}
+
+\subsection{数据、表示与模型}
+
+HRSC XML 被转换为标准 YOLO OBB 四角点格式；内部几何统一为 $(c_x,c_y,w,h,\theta)$，其中 $\theta$ 使用弧度。训练采用 Rotated YOLOv8n，50 epochs、\texttt{imgsz=1024}、\texttt{batch=4}。评估将预测多边形与真值多边形做精确凸多边形相交，并在 IoU=0.50--0.95（步长 0.05）上计算 101 点插值 AP：
+\[
+\operatorname{IoU}_{\mathrm{rot}}(P,G)=\frac{|P\cap G|}{|P\cup G|},\qquad
+\mathrm{AP}=\frac{1}{101}\sum_{r\in\{0,0.01,\ldots,1\}}\max_{\tilde r\ge r}p(\tilde r).
+\]
+
+\reportfig[0.92\linewidth]{runs/hrsc/train/results.png}{HRSC2016 正式训练损失与验证指标曲线}
+
+\subsection{定量结果}
+\begin{table}[H]\centering
+\begin{tabular}{cccc}
+\toprule
+\textbf{IoU 阈值} & \textbf{AP} & \textbf{IoU 阈值} & \textbf{AP}\\
+\midrule
+0.50 & 0.9490 & 0.75 & 0.8157\\
+0.60 & 0.9226 & 0.80 & 0.7057\\
+0.70 & 0.8691 & 0.90 & 0.1635\\
+0.50:0.95 & 0.6764 & 测试图像 & 453\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+mAP50 高说明船舶检出稳定；测试集 AP95 为 0.0043，显示旋转框在极严格重叠标准下仍有角度和边界回归误差。这也是后续 D 任务将定位误差、阈值与困难背景纳入改进建议的依据。正式模型权重为 \texttt{runs/hrsc/train/weights/best.pt}，SHA-256 为 \texttt{bf20ddf981101f2419a2e1900ddabae84fdb3dbff3d34709f6abcdb601535b64}。
+
+\reportfig[0.92\linewidth]{runs/hrsc/train/val_batch0_pred.jpg}{验证批次旋转框预测可视化}
+
+\clearpage
+\section{任务 D：错误归因与可解释性}
+
+\subsection{全量错误统计}
+
+预测与真值按精确旋转 IoU 匹配后，完整测试集得到 1172 个 TP、222 个 FP 和 56 个 FN。按每张图像的主错误类型分组，共 278 张正确图、139 张误检图、29 张漏检图和 7 张背景正确图。正确、误检、漏检各抽取 5 个案例计算 Eigen-CAM，得到目标框内/框外平均响应比。
+
+\begin{table}[H]\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{统计口径} & \textbf{正确/TP} & \textbf{误检/FP} & \textbf{漏检/FN}\\
+\midrule
+检测实例 & 1172 & 222 & 56\\
+图像主类别 & 278 & 139 & 29\\
+CAM 案例 & 5 & 5 & 5\\
+框内/框外响应比 & 0.443 & 0.185 & 0.561\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{正确样本与错误样本的归因差异}
+\reportfig[0.92\linewidth]{runs/hrsc/test_analysis/correct_100000003_comparison.png}{测试集正确检测案例：旋转框与 Eigen-CAM}
+\reportfig[0.92\linewidth]{runs/hrsc/test_analysis/false_positive_100000005_comparison.png}{测试集误检案例：相似港口结构触发响应}
+\reportfig[0.92\linewidth]{runs/hrsc/test_analysis/false_negative_100000707_comparison.png}{测试集漏检案例：目标响应未稳定转化为检测输出}
+
+对比正确样本与错误样本的归因差异：FP 案例的目标区响应比（0.185）显著低于正确案例（0.443），表明部分误检更受目标外港口纹理驱动，即模型关注了错误区域；FN 案例响应比（0.561）仍较高，说明某些漏检已经关注关键目标特征，却未稳定转化为检测输出，应优先检查检测头阈值、框回归和 NMS。CAM 响应描述模型注意区域，不等价于因果证明，工程上必须结合消融和回归实验验证。
+
+\subsection{基于归因分析结果的改进思路}
+\begin{itemize}
+  \item 加入港口纹理、浪花、码头设施等困难负样本，并在验证集扫描最佳置信度阈值。
+  \item 提高输入分辨率，增加小目标复制粘贴和多尺度训练，同时复核可能漏标。
+  \item 加强随机旋转增强，并对高旋转 IoU 样本提高回归权重。
+  \item 上线前按场景分层统计 AP、FP/FN 和延迟，避免只依赖总体 mAP。
+\end{itemize}
+
+\clearpage
+\section{任务 E：数据清洗、增强与溯源}
+
+\subsection{清洗结果}
+
+清洗器检查损坏图、标签缺失、非法归一化坐标、退化 OBB、空图、类别分布、分辨率和 SHA-256 重复图。正式 HRSC2016 审计结果为 \textbf{有效、0 错误、0 重复}。测试集中 15 张空图被保留，它们不是数据错误，而是评估误检率所需的真实负样本。
+
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{p{4cm}Y}
+\toprule
+\textbf{数据分片} & \textbf{图像/实例}\\
+\midrule
+原始训练集 & 436 / 1207\\
+增强训练集（原图+两份增强） & 1308 / 3599\\
+验证集 & 181 / 541（保持不增强）\\
+测试集 & 453 / 1228（保持不增强）\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{同步增强与标准输出}
+
+几何变换直接作用于 OBB 四角点；变换后使用最小面积矩形重新拟合并归一化，确保图像与标签同步。颜色、HSV、灰度和噪声只改变像素，不改几何。每个输出记录随机种子、变换摘要、源/输出路径与 SHA-256。
+
+\reportfig[0.76\linewidth]{data/processed/hrsc2016_augmented/augmentation_preview.png}{六组原图/增强图及同步旋转框对比网格}
+
+输出同时包括 YOLO OBB、\texttt{annotations\_train.coco.json}、\texttt{provenance.jsonl} 和数据集清单。当前共有 872 条增强溯源记录，对应 436 张训练图各两份增强；原图仍保留，因此训练目录共 1308 张。溯源采用流式原子写入，避免大规模 ndarray 直接序列化；验证/测试集不被增强，防止数据泄漏。
+
+\clearpage
+\section{任务 F：小样本生成与质量门禁}
+
+\subsection{预训练迁移主线与两类对照路线}
+\begin{enumerate}
+  \item \textbf{宠物正式主线---网上预训练权重微调：}下载 NVIDIA StyleGAN2-ADA 官方 AFHQ Cat 与 AFHQ Dog 512$\times$512 权重，分别作为猫模型和狗模型的参数起点，而非随机初始化。将本地 Oxford-IIIT Pet 7390 张图按物种拆为 2400 张猫图与4990张狗图；可靠 trimap 用于计算宠物前景框并保留18\%上下文，异常 trimap 回退到整图等比方形处理，因此 RGB 生成数据不因分割标注异常而丢失。训练/验证划分保持原清单不变，猫为1920/480张、狗为3993/997张。两类分别执行 ADA 迁移学习，前端可切换类别、基础权重、微调检查点、随机种子和截断强度。
+  \item \textbf{遥感研究对照---亮度条件 StableDCGAN：}先按训练图亮度的 $1/3$、$2/3$ 分位数划分 dark、mid-tone、bright 三种条件；生成器使用条件嵌入，判别器拼接条件 one-hot 特征图。模型使用谱归一化、DiffAugment、hinge loss、周期 R1 与 EMA；检查点保存模型、优化器、epoch 与 RNG，支持真实断点恢复。为减少整图中心裁剪造成的船体缺失，新增基于 YOLO OBB 的可追溯船舶中心裁剪器：从 436 张图提取 714 张带海面上下文的 256$\times$256 实例块，再训练输出 128$\times$128 的高分辨率条件模型。该路线因视觉质量不足保留为错误分析对照。
+  \item \textbf{带标注扩充对照---几何不变风格生成：}前馈网络改变外观域但不改变空间坐标，逐字节复用 OBB 标签并做 SHA-256 审计，降低生成图破坏几何标注的风险。
+\end{enumerate}
+
+宠物数据预处理为每张输出记录源图/trimap/派生图 SHA-256、品种、物种、划分、裁剪策略、裁剪坐标和分辨率。基础模型下载后使用公开 SHA-256 校验：猫权重为 \texttt{f62fd750...16c3a29}，狗权重为 \texttt{f124ff3f...eac3662}。微调记录进一步保存基础权重哈希、训练 ZIP 哈希、上游仓库提交、完整命令、超参数、运行环境、耗时和最终检查点哈希，从而证明实验确实是“网上模型在本地数据上微调”。每张生成图继续记录类别、种子、截断强度、模型信息、运行环境和有序后处理链，并直接嵌入基础权重来源/哈希、本地训练 ZIP/哈希、微调配置与训练溯源文件哈希，使单条记录即可回溯完整训练血缘。
+
+正式运行采用 512$\times$512、batch=1、1 kimg、ADA color、$\gamma=2$、Freeze-D=4 与镜像增强；猫/狗分别耗时 1166.64/1180.45 秒。猫检查点 SHA-256 为 \texttt{9cbeb01a...a61bc3e}，狗为 \texttt{a2173574...a5c3688}，训练命令中的 \texttt{--resume} 明确指向对应 AFHQ 官方权重。表~\ref{tab:pet-transfer} 使用相同种子 0--63、每类相同 64 张真实验证图和同一指标实现进行基座/微调对比。
+
+\begin{table}[H]\centering\small
+\caption{Oxford-IIIT Pet 迁移微调受控对比（64 张生成图对 64 张真实验证图）}\label{tab:pet-transfer}
+\begin{tabularx}{\linewidth}{p{1.2cm}p{2.0cm}p{2.2cm}p{2.2cm}Y}
+\toprule
+\textbf{类别} & \textbf{模型} & \textbf{FID$\downarrow$} & \textbf{KID$\downarrow$} & \textbf{最近邻 SSIM$\uparrow$}\\
+\midrule
+猫 & AFHQ 在线基座 & 116.0595 & 0.049702 & 0.226735\\
+猫 & Oxford 微调 & \textbf{115.1124} & \textbf{0.047872} & \textbf{0.232672}\\
+狗 & AFHQ 在线基座 & 183.0173 & 0.092707 & 0.218703\\
+狗 & Oxford 微调 & \textbf{180.5793} & \textbf{0.089508} & \textbf{0.221800}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+猫的 FID/KID 分别降低 0.82\%/3.68\%，SSIM 提高 2.62\%；狗的 FID/KID 分别降低 1.33\%/3.45\%，SSIM 提高 1.42\%。三项指标方向一致，满足本轮“继续训练直到优于网上基座”的停止条件，但幅度有限，因此不宣称已经达到大规模生产最优。该 64 对 64 实验用于同协议相对比较，不应替代数千样本的绝对 FID 基准。
+
+\reportfig[0.96\linewidth]{runs/generation/oxford_pet/pretrained_vs_finetuned.png}{任务 F 宠物主线：网上 AFHQ 基座、本地 Oxford-IIIT Pet 微调结果与真实验证样本对比}
+
+原64$\times$64条件 GAN 正式训练300 epochs；随后断点续训到500 epochs，只取得 FID 333.88$\rightarrow$333.30、KID 0.2676$\rightarrow$0.2576 的小幅改善，说明分辨率与训练裁剪成为瓶颈。升级后的128$\times$128模型在船舶中心数据上训练300 epochs，并额外续训到500 epochs进行检查点比较；300轮在 FID/KID 上优于500轮，故以 \texttt{epoch\_0300.pt} 为最佳检查点，而不是盲目使用最后一轮。裁剪集亮度阈值为68.379与89.424。每张生成图的 JSONL 溯源包含输出与潜变量 SHA-256、条件类别和阈值、模型结构、检查点哈希/轮次/步数、完整生成配置、随机种子、样本索引、Python/PyTorch/CUDA/cuDNN/GPU 环境、单图耗时和有序后处理链。
+
+\reportfig[0.92\linewidth]{data/processed/hrsc2016_style_generated/generated_preview.png}{通过质量门禁的风格生成扩充样例}
+
+\subsection{遥感生成对照的定量质量与准入判断}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{p{3.0cm}p{2.7cm}p{2.7cm}p{2.7cm}Y}
+\toprule
+\textbf{指标} & \textbf{128船舶中心 cGAN} & \textbf{64整图 cGAN} & \textbf{船舶中心旧模型基线} & \textbf{判断}\\
+\midrule
+分辨率 & 128$\times$128 & 64$\times$64 & 64$\times$64 & 新模型细节容量提升\\
+FID & 273.33 & 333.88 & 320.53 & 同分布相对基线下降14.7\%\\
+KID & 0.1838 & 0.2676 & 0.2496 & 同分布相对基线下降26.4\%\\
+最近邻 SSIM & 0.4315 & 0.5153 & 0.4759 & 低值亦可能表示未复制训练图\\
+多样性门禁 & 通过 & 通过 & 通过 & 未发现批级模式坍塌\\
+人工复核 & 明显改善，仍有伪影 & 边界模糊 & 船体不完整 & 仍隔离于实验目录\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+128模型与“船舶中心旧模型基线”使用同一真实集、同一种子和同样的200张生成样本，可以直接比较；64整图结果的真实分布不同，仅作历史参考。新模型的 FID/KID 与可见纹理均明显改善，检查点哈希和元数据哈希验证一致，且多样性门禁通过；但仍存在局部拉伸和船体残缺，因此继续隔离在实验目录，不混入生产训练集。生产扩充仍采用几何不变风格主线，其200张配对审计结果为 SSIM均值0.6032、P05为0.3811、PSNR为13.71 dB、标签哈希一致率100\%。
+
+\subsection{逐图质量诊断与人工评分闭环}
+
+前端对猫和狗各 64 张正式生成批次提供类别切换、上一张/下一张、25\%--400\% 缩放和逐张溯源展示；对应批次指标分别为 FID=115.1124/180.5793、KID=0.047872/0.089508、最近真实样本 SSIM 均值0.232672/0.221800。猫/狗首个正式批次的生成墙钟耗时分别为 230.99/219.10 ms/帧；NVML 同检查点代表性复测记录整块 GPU 峰值占用为 8007.2 MB，该数值包含 Windows WDDM 下的其他进程，界面中明确显示测量范围。遥感对照批次同样支持上述浏览功能；排除 \texttt{crop\_preview.png} 等展示产物后，以 714 张真实船舶裁剪为参照，取得 FID=291.37、KID=0.1769、最近真实样本 SSIM 均值0.4605。FID/KID 本质上衡量两个样本集合的分布差异，不能被解释为单图指标；因此默认前端将批次 FID/KID、当前图 SSIM、推理性能、模型来源和人工评分拆成可读卡片，完整 JSON 仅在“查看完整技术溯源”弹窗展示。各正式宠物批次均有 64 条逐图记录写入 \texttt{image\_quality\_metrics.jsonl}。
+
+人工抽检使用 1--5 分：1--2 分为剔除、3 分为待复核、4--5 分为通过。保存评分时不删除原始生成图，而是将受管副本写入 \texttt{reviewed\_by\_score/score\_1\_rejected} 至 \texttt{score\_5\_accepted}；重复评分会移动受管副本。每个副本旁保存 JSON 侧车，合并图像哈希、完整生成溯源、逐图客观指标、人工分数、决策、备注和时间；总清单同时输出为 \texttt{review\_manifest.jsonl} 与 \texttt{human\_scores.csv}，从而支持审计、返工和按评分选择训练数据。
+
+\reportfig[0.82\linewidth]{runs/generation/hrsc_cgan_ship_crops_128_best/generated_grid.png}{128$\times$128船舶中心条件 GAN 最佳样本：FID/KID 明显改善且通过多样性门禁}
+
+\reportfig[0.76\linewidth]{runs/generation/hrsc_generated_v2/generated_grid.png}{被拒绝的 GAN 基线：存在船形轮廓但细节模糊}
+
+\subsection{FID 的数值稳定实现}
+
+质量评估使用 torchvision Inception-v3 的 2048 维池化特征。由于样本数小于特征维度，经验协方差秩亏；直接计算 $\sqrt{C_rC_f}$ 的 2048 阶矩阵平方根既慢又不稳定。本实现使用低秩等价式：若 $X_r,X_f$ 是中心化特征，则
+\[
+\operatorname{tr}\!\left(\sqrt{C_rC_f}\right)
+=\frac{\left\|X_rX_f^{\mathsf T}\right\|_*}
+{\sqrt{(n_r-1)(n_f-1)}}.
+\]
+因此只需对样本数阶交叉 Gram 矩阵求奇异值，仍保留标准 2048 维 Inception 特征空间。
+
+\clearpage
+\section{工业级工程设计与验证}
+
+\subsection{可靠性机制}
+\begin{longtable}{p{3.1cm}p{6.3cm}p{5.0cm}}
+\toprule
+\textbf{风险} & \textbf{机制} & \textbf{验证证据}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{风险} & \textbf{机制} & \textbf{验证证据}\\
+\midrule
+\endhead
+网络中断/损坏权重 & Range 续传、重试、跨进程锁、SHA-256、原子改名 & DeepLab 与 Inception 权重哈希通过\\
+进程中断 & JSON/检查点临时文件后原子替换 & 未发现半写清单\\
+GAN 恢复不完整 & 模型、优化器、EMA、RNG、epoch 全量保存 & CLI 支持 \texttt{--resume}\\
+增强不可追溯 & 固定种子、源/输出哈希、变换摘要 & \texttt{provenance.jsonl}\\
+只靠主观验收 & A--F 阈值化机器门禁 + 人工复核 & \texttt{final\_acceptance.json}\\
+\bottomrule
+\end{longtable}
+
+\subsection{测试证据}
+\begin{itemize}
+  \item Ruff：全项目静态检查通过。
+  \item pytest：33/33 通过，覆盖几何、旋转 IoU、羽化/分割代理、空间双风格、内容层注入、逐图浏览、条件 GAN、宠物预训练权重微调数据链路、评分归档与完整训练血缘溯源关键逻辑。
+  \item UI：\texttt{QT\_QPA\_PLATFORM=offscreen} 下三个实验结果页与独立设置页正常创建、切换和显示，并以 \texttt{exit\_code=0} 退出；设置页按 A/B、C/D、E/F 分为三个可滚动区域。
+  \item A--F 自动验收：任务、指标和核心文件全部通过，验收结果写入 \texttt{docs/final\_acceptance.json}。
+\end{itemize}
+
+\subsection{限制与上线建议}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{p{3.0cm}p{4.4cm}Y}
+\toprule
+\textbf{限制} & \textbf{风险} & \textbf{上线动作}\\
+\midrule
+A 无像素级真值 & 不能声称真实 mIoU & 补标代表性场景，计算 mIoU/边界 F-score\\
+C AP95 偏低 & 极严定位下角度/边界误差 & 高分辨率、多尺度、角度回归调优\\
+D CAM 非因果 & 解释可能被误读 & 用消融、阈值扫描和分场景验证闭环\\
+F 风格 FID 偏高 & 域迁移过强可能伤害泛化 & 按强度做下游 mAP 消融后再混合\\
+GAN 基线不合格 & 污染训练集 & 继续隔离，仅作为研究对照\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{复现实验与交付物}
+
+\subsection{推荐复现顺序}
+\begin{enumerate}
+  \item 安装：\texttt{pip install -e ".[ui,generation,gpu,dev]"}。
+  \item 数据准备：\texttt{python main.py prepare-pets}；数据审计：\texttt{python main.py clean-dataset --data data/processed/hrsc2016/data.yaml}。
+  \item 检测复核：\texttt{python main.py evaluate-obb --weights runs/hrsc/train/weights/best.pt --data data/processed/hrsc2016/data.yaml}。
+  \item A/B/D/E/F：按 README 对应章节运行；已有产物不会被无关流程修改。
+  \item 最终验收：\texttt{python scripts/verify\_delivery.py --output docs/final\_acceptance.json --require-report}。
+\end{enumerate}
+
+\subsection{交付目录}
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{p{5.4cm}Y}
+\toprule
+\textbf{目录/文件} & \textbf{内容}\\
+\midrule
+\texttt{src/obb\_lab/} & A--F 模块化源码、统一 CLI 与 PySide6 UI\\
+\texttt{data/processed/} & HRSC/DOTA 与 Oxford-IIIT Pet 标准数据、增强/生成数据和溯源\\
+\texttt{runs/hrsc/} & 训练权重、曲线、旋转 mAP、错误分析和 CAM\\
+\texttt{runs/segmentation/}、\texttt{runs/style/} & A/B 可视化与性能清单\\
+\texttt{runs/generation/} & F 指标、人工审核和 GAN 对照\\
+\texttt{docs/final\_acceptance.json} & 机器可读验收结果\\
+\texttt{output/report/} & 正式 LaTeX 报告\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{结论}
+
+本项目已完整覆盖课程技术文档 A--F 功能，并在完整 HRSC2016 与 Oxford-IIIT Pet 上形成从数据、质量筛选、模型训练、评估、错误解释到生成筛选的闭环。相比只展示“能运行”，交付额外强调可恢复、可追溯、可量化和不合格结果隔离。任务 A 同时提供遥感船舶 MobileSAM 与真实像素监督的宠物 DeepLabV3，后者达到 0.9853 mIoU；任务 B 已在全部 7390 张宠物图上验证毫秒级前馈处理；任务 F 已完成“网上 AFHQ 预训练模型在本地 Oxford-IIIT Pet 猫/狗数据上微调”的真实训练闭环，并在同协议对比中获得三项指标一致改善。生成任务继续采用保守质量门禁，避免将视觉不可信或未经人工复核的样本用于下游训练。
+
+\callout{最终状态}{程序、模型、数据、LaTeX 报告和机器验收已完成；课程可选项仅剩由用户按实际操作录制 2--3 分钟界面演示视频。}
+
+\clearpage
+\section*{参考文献}
+\addcontentsline{toc}{section}{参考文献}
+\begin{enumerate}[label={[\arabic*]}]
+  \item Chen L.-C. et al. Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation. ECCV, 2018.
+  \item Kirillov A. et al. Segment Anything. ICCV, 2023.
+  \item Johnson J. et al. Perceptual Losses for Real-Time Style Transfer and Super-Resolution. ECCV, 2016.
+  \item Ultralytics. YOLO Oriented Bounding Box documentation and software, 2026 snapshot.
+  \item Muhammad M. B., Yeasin M. Eigen-CAM: Class Activation Map using Principal Components. IJCNN, 2020.
+  \item Buslaev A. et al. Albumentations: Fast and Flexible Image Augmentations. Information, 2020.
+  \item Heusel M. et al. GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium. NeurIPS, 2017.
+  \item Mirza M., Osindero S. Conditional Generative Adversarial Nets. arXiv:1411.1784, 2014.
+  \item Liu Z. et al. HRSC2016: High Resolution Ship Collections for Recognition, 2017.
+\end{enumerate}
+
+\section*{附录：关键指标文件}
+\begin{itemize}
+  \item \texttt{runs/segmentation/hrsc\_sam\_alpha/obb\_proxy\_quality.json}
+  \item \texttt{runs/style/hrsc\_gpu\_demo/style\_manifest.json}
+  \item \texttt{runs/style/hrsc\_gpu\_batch/style\_manifest.json}
+  \item \texttt{runs/style/webcam\_smoke/metrics.json}
+  \item \texttt{runs/hrsc/test\_evaluation/rotated\_map.json}
+  \item \texttt{runs/hrsc/test\_analysis/analysis.json}
+  \item \texttt{runs/augmentation/hrsc\_cleaning\_report.json}
+  \item \texttt{runs/generation/style\_paired\_quality.json}
+  \item \texttt{runs/generation/style\_fid\_kid\_ssim.json}
+  \item \texttt{runs/generation/cgan\_quality\_metrics.json}
+  \item \texttt{runs/generation/hrsc\_cgan\_generated/generation\_metadata.jsonl}
+  \item \texttt{docs/final\_acceptance.json}
+\end{itemize}
+
+报告中的数值均由上述真实文件读取或复核，避免手工抄写与程序结果漂移。
+
+\end{document}

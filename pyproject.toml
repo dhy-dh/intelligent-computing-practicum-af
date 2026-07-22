@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oriented-object-lab"
+version = "0.1.0"
+description = "Industrial A-F vision workbench for segmentation, style, OBB, XAI, augmentation and generation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "albumentations>=1.4,<3",
+  "numpy>=1.24",
+  "opencv-python>=4.8",
+  "Pillow>=10",
+  "PyYAML>=6",
+  "torch>=2.1",
+  "torchvision>=0.16",
+  "ultralytics>=8.3,<9",
+]
+
+[project.optional-dependencies]
+ui = ["PySide6>=6.7"]
+generation = [
+  "scikit-image>=0.22",
+  "click>=8.1",
+  "requests>=2.31",
+  "tqdm>=4.66",
+  "ninja>=1.11",
+  "imageio-ffmpeg>=0.4.9",
+]
+gpu = [
+  "onnxruntime-gpu>=1.22,<1.23; platform_system != 'Darwin'",
+  "nvidia-ml-py>=12; platform_system != 'Darwin'",
+]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+obb-lab = "obb_lab.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+exclude = ["third_party"]

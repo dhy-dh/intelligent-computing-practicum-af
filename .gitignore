@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Large datasets, downloaded weights, and reproducible run artifacts
+data/raw/
+data/interim/
+data/processed/
+models/
+runs/
+*.pt
+*.onnx
+*.t7
+
+# Local inspection/rendering scratch files
+tmp/
+

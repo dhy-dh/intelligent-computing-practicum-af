@@ -1,0 +1,635 @@
+{
+  "generated_at": "2026-07-18T08:03:38.846971+00:00",
+  "workspace": "PROJECT_ROOT",
+  "overall_passed": true,
+  "checks": [
+    {
+      "id": "A",
+      "label": "HRSC SAM plus full Oxford Pet true-mask DeepLabV3 evaluation",
+      "passed": true,
+      "evidence": {
+        "hrsc_obb_proxy": {
+          "metric_type": "OBB geometric proxy; not pixel-level ground truth",
+          "mask": "PROJECT_ROOT\\runs\\segmentation\\hrsc_sam_alpha\\mask.png",
+          "labels": "PROJECT_ROOT\\data\\processed\\hrsc2016\\labels\\test\\100000003.txt",
+          "objects": 1,
+          "mask_pixels": 89563,
+          "obb_union_pixels": 122895,
+          "intersection_pixels": 87008,
+          "mask_precision_inside_obb": 0.971472594709869,
+          "obb_area_coverage": 0.7079864925342773,
+          "mask_obb_iou": 0.6935671582303706
+        },
+        "oxford_pet_dataset": {
+          "dataset": "Oxford-IIIT Pet",
+          "images": 7390,
+          "masks": 7390,
+          "splits": {
+            "train": 5913,
+            "val": 1477
+          },
+          "breeds": 37,
+          "breed_names": [
+            "Abyssinian",
+            "Bengal",
+            "Birman",
+            "Bombay",
+            "British_Shorthair",
+            "Egyptian_Mau",
+            "Maine_Coon",
+            "Persian",
+            "Ragdoll",
+            "Russian_Blue",
+            "Siamese",
+            "Sphynx",
+            "american_bulldog",
+            "american_pit_bull_terrier",
+            "basset_hound",
+            "beagle",
+            "boxer",
+            "chihuahua",
+            "english_cocker_spaniel",
+            "english_setter",
+            "german_shorthaired",
+            "great_pyrenees",
+            "havanese",
+            "japanese_chin",
+            "keeshond",
+            "leonberger",
+            "miniature_pinscher",
+            "newfoundland",
+            "pomeranian",
+            "pug",
+            "saint_bernard",
+            "samoyed",
+            "scottish_terrier",
+            "shiba_inu",
+            "staffordshire_bull_terrier",
+            "wheaten_terrier",
+            "yorkshire_terrier"
+          ],
+          "trimap_semantics": {
+            "1": "foreground",
+            "2": "background",
+            "3": "not_classified"
+          },
+          "image_archive": "PROJECT_ROOT\\data\\raw\\oxford_iiit_pet\\The Oxford-IIIT Pet.zip",
+          "annotation_archive": "PROJECT_ROOT\\data\\raw\\oxford_iiit_pet\\annotations.tar.gz",
+          "manifest": "PROJECT_ROOT\\data\\processed\\oxford_iiit_pet\\manifest.jsonl",
+          "segmentation": {
+            "usable_images": 7335,
+            "splits": {
+              "train": 5867,
+              "val": 1468
+            },
+            "excluded_images": 55,
+            "exclusion_reasons": {
+              "not_listed_in_official_annotations_list": 41,
+              "trimap_has_no_foreground_pixels": 23
+            },
+            "manifest": "PROJECT_ROOT\\data\\processed\\oxford_iiit_pet\\segmentation_manifest.jsonl",
+            "excluded_manifest": "PROJECT_ROOT\\data\\processed\\oxford_iiit_pet\\segmentation_excluded.jsonl"
+          },
+          "style_transfer": {
+            "usable_images": 7390,
+            "splits": {
+              "train": 5913,
+              "val": 1477
+            }
+          }
+        },
+        "oxford_pet_integrity": {
+          "dataset": "Oxford-IIIT Pet",
+          "passed": true,
+          "records": 7390,
+          "unique_ids": 7390,
+          "splits": {
+            "train": 5913,
+            "val": 1477
+          },
+          "breeds": 37,
+          "segmentation_usable": 7335,
+          "segmentation_excluded": 55,
+          "segmentation_splits": {
+            "train": 5867,
+            "val": 1468
+          },
+          "no_foreground_trimaps": 23,
+          "image_bytes": 792583796,
+          "mask_bytes": 20594111,
+          "checks": [
+            "manifest uniqueness",
+            "path containment",
+            "file existence",
+            "image and mask SHA-256",
+            "recorded image dimensions",
+            "image decoder verification",
+            "trimap values limited to 1/2/3",
+            "official-list and no-foreground segmentation quarantine"
+          ],
+          "errors": []
+        },
+        "oxford_pet": {
+          "images": 1468,
+          "val_loss": 0.022638104410599106,
+          "foreground_iou": 0.980485878323814,
+          "background_iou": 0.9901036355253843,
+          "mean_iou": 0.9852947569245991,
+          "dice": 0.990146800898827,
+          "precision": 0.989589795422051,
+          "recall": 0.9907044337665334,
+          "pixel_accuracy": 0.9933902716630564,
+          "boundary_f1": 0.946393035198691,
+          "tp_pixels": 44068581,
+          "fp_pixels": 463589,
+          "fn_pixels": 413486,
+          "tn_pixels": 87748905,
+          "checkpoint": "PROJECT_ROOT\\runs\\segmentation\\oxford_pet_train\\best.pt",
+          "checkpoint_sha256": "4c3924b02e5541661026e1999458c18b8bcb937ff528be9d4e5d718b889a7b0f",
+          "dataset": "PROJECT_ROOT\\data\\processed\\oxford_iiit_pet",
+          "metric_scope": "Oxford-IIIT Pet validation split; trimap value 3 ignored"
+        },
+        "oxford_pet_best_epoch": 9,
+        "training_epochs": 10
+      }
+    },
+    {
+      "id": "B",
+      "label": "Feed-forward style transfer on HRSC plus all 7390 Oxford Pet images",
+      "passed": true,
+      "evidence": {
+        "hrsc": {
+          "output": "PROJECT_ROOT\\runs\\style\\hrsc_gpu_demo\\100000003_mosaic-9.png",
+          "triptych": "PROJECT_ROOT\\runs\\style\\hrsc_gpu_demo\\100000003_mosaic-9_triptych.png",
+          "elapsed_ms": 4.532999999355525,
+          "gpu_memory_mb": 655.8359375,
+          "gpu_memory_scope": "whole GPU (WDDM fallback)",
+          "inference_backend": "ONNX Runtime CUDA",
+          "warmup_ms": 271.3081000110833,
+          "model": "PROJECT_ROOT\\models\\style\\mosaic-9.onnx",
+          "source": "PROJECT_ROOT\\data\\processed\\hrsc2016\\images\\test\\100000003.bmp",
+          "strength": 0.9,
+          "content_preserve": 0.15,
+          "content_levels": 2,
+          "secondary_style": null
+        },
+        "oxford_pet_single": {
+          "output": "PROJECT_ROOT\\runs\\style\\oxford_pet_demo\\Abyssinian_10_mosaic-9.png",
+          "triptych": "PROJECT_ROOT\\runs\\style\\oxford_pet_demo\\Abyssinian_10_mosaic-9_triptych.png",
+          "elapsed_ms": 6.119300000136718,
+          "gpu_memory_mb": 7007.55078125,
+          "gpu_memory_scope": "whole GPU (WDDM fallback)",
+          "inference_backend": "ONNX Runtime CUDA",
+          "warmup_ms": 279.8142999963602,
+          "model": "PROJECT_ROOT\\models\\style\\mosaic-9.onnx",
+          "source": "PROJECT_ROOT\\data\\processed\\oxford_iiit_pet\\images\\val\\Abyssinian_10.jpg",
+          "strength": 0.9,
+          "content_preserve": 0.15,
+          "content_levels": 2,
+          "secondary_style": null
+        },
+        "oxford_pet_train": {
+          "model": "mosaic-9",
+          "backend": "ONNX Runtime CUDA",
+          "warmup_ms": 444.36639999912586,
+          "strength": 0.9,
+          "content_preserve": 0.15,
+          "content_levels": 2,
+          "spatial_multi_style": false,
+          "comparison_grid": "PROJECT_ROOT\\runs\\style\\oxford_pet_train_mosaic\\comparison_grid.png",
+          "count": 5913,
+          "mean_elapsed_ms": 5.991559005497861,
+          "median_elapsed_ms": 5.642200005240738,
+          "p95_elapsed_ms": 8.697819997905754,
+          "min_elapsed_ms": 2.532499987864867,
+          "max_elapsed_ms": 17.87789999798406,
+          "peak_gpu_memory_mb": 7007.55078125,
+          "gpu_memory_scope": "whole GPU (WDDM fallback)"
+        },
+        "oxford_pet_val": {
+          "model": "mosaic-9",
+          "backend": "ONNX Runtime CUDA",
+          "warmup_ms": 405.82140001060907,
+          "strength": 0.9,
+          "content_preserve": 0.15,
+          "content_levels": 2,
+          "spatial_multi_style": false,
+          "comparison_grid": "PROJECT_ROOT\\runs\\style\\oxford_pet_val_mosaic\\comparison_grid.png",
+          "count": 1477,
+          "mean_elapsed_ms": 6.1847788085716475,
+          "median_elapsed_ms": 6.154100003186613,
+          "p95_elapsed_ms": 8.792860002722591,
+          "min_elapsed_ms": 3.343699994729832,
+          "max_elapsed_ms": 14.201700003468432,
+          "peak_gpu_memory_mb": 7007.55078125,
+          "gpu_memory_scope": "whole GPU (WDDM fallback)"
+        }
+      }
+    },
+    {
+      "id": "C",
+      "label": "HRSC2016 OBB checkpoint and exact rotated-IoU mAP",
+      "passed": true,
+      "evidence": {
+        "metric": "101-point interpolated AP using exact convex-polygon rotated IoU",
+        "mAP50": 0.9489636338053354,
+        "mAP55": 0.9388507994265887,
+        "mAP60": 0.9225741336126609,
+        "mAP65": 0.9012555079065003,
+        "mAP70": 0.8691145949744703,
+        "mAP75": 0.8157026296846657,
+        "mAP80": 0.7056839602798739,
+        "mAP85": 0.49417997548102877,
+        "mAP90": 0.16349534461315227,
+        "mAP95": 0.004311810183956154,
+        "mAP50_95": 0.6764132389968232,
+        "per_class": {
+          "0": {
+            "name": "ship",
+            "AP50": 0.9489636338053354,
+            "P50": 0.3011391778107974,
+            "R50": 0.990228013029316,
+            "AP55": 0.9388507994265887,
+            "P55": 0.29841505695889053,
+            "R55": 0.9812703583061889,
+            "AP60": 0.9225741336126609,
+            "P60": 0.2944526993561169,
+            "R60": 0.9682410423452769,
+            "AP65": 0.9012555079065003,
+            "P65": 0.2880138682516097,
+            "R65": 0.9470684039087948,
+            "AP70": 0.8691145949744703,
+            "P70": 0.27885091629519565,
+            "R70": 0.9169381107491856,
+            "AP75": 0.8157026296846657,
+            "P75": 0.2652303120356612,
+            "R75": 0.8721498371335505,
+            "AP80": 0.7056839602798739,
+            "P80": 0.2382367508667657,
+            "R80": 0.7833876221498371,
+            "AP85": 0.49417997548102877,
+            "P85": 0.1892025755324418,
+            "R85": 0.6221498371335505,
+            "AP90": 0.16349534461315227,
+            "P90": 0.10029717682020803,
+            "R90": 0.3298045602605863,
+            "AP95": 0.004311810183956154,
+            "P95": 0.012877662209014363,
+            "R95": 0.04234527687296417,
+            "AP50_95": 0.6764132389968232
+          }
+        },
+        "images": 453,
+        "best_weight_sha256": "bf20ddf981101f2419a2e1900ddabae84fdb3dbff3d34709f6abcdb601535b64"
+      }
+    },
+    {
+      "id": "D",
+      "label": "Full test TP/FP/FN analysis and CAM case comparisons",
+      "passed": true,
+      "evidence": {
+        "dataset_case_counts": {
+          "correct": 278,
+          "false_positive": 139,
+          "background_correct": 7,
+          "false_negative": 29
+        },
+        "detection_totals": {
+          "tp": 1172,
+          "fp": 222,
+          "fn": 56
+        },
+        "attention_comparison": {
+          "correct": {
+            "cases_analyzed": 5,
+            "mean_gt_attention_ratio": 0.443281858214872
+          },
+          "false_positive": {
+            "cases_analyzed": 5,
+            "mean_gt_attention_ratio": 0.1850334699961703
+          },
+          "false_negative": {
+            "cases_analyzed": 5,
+            "mean_gt_attention_ratio": 0.561426964186891
+          }
+        },
+        "observations": [
+          "全 test 集匹配统计：TP=1172、FP=222、FN=56。",
+          "正确/FP/FN 案例的目标框内外 Eigen-CAM 响应比分别为 0.443/0.185/0.561。",
+          "FP 案例的目标区域响应低于正确案例，表明模型更容易被目标外背景纹理驱动。",
+          "FN 案例仍有较强目标区域响应，优先检查检测头阈值、框回归和 NMS，而不是仅增加注意力约束。"
+        ],
+        "improvement_suggestions": [
+          "FP较多：加入港口纹理、浪花、码头设施等困难负样本，并用验证集扫描最佳置信度阈值。",
+          "FN较多：提高输入分辨率，增加小目标复制粘贴和多尺度训练，并复核漏标。",
+          "定位或角度误差明显：加强随机旋转增强，并对高旋转IoU样本提高回归权重。",
+          "上线前按场景分层统计 AP、FP/FN 和延迟，避免只依赖总体 mAP。"
+        ]
+      }
+    },
+    {
+      "id": "E",
+      "label": "Dataset audit, synchronized OBB augmentation, COCO export and provenance",
+      "passed": true,
+      "evidence": {
+        "cleaning_valid": true,
+        "errors": 0,
+        "duplicates": 0,
+        "source_train_images": 436,
+        "augmentation_records": 872,
+        "expected_train_images": 1308,
+        "augmented_manifest": {
+          "dataset_yaml": "PROJECT_ROOT\\data\\processed\\hrsc2016_augmented\\data.yaml",
+          "splits": {
+            "train": {
+              "images": 1308,
+              "objects": 3599
+            },
+            "val": {
+              "images": 181,
+              "objects": 541
+            },
+            "test": {
+              "images": 453,
+              "objects": 1228
+            }
+          },
+          "class_objects": {
+            "0": 5368
+          }
+        }
+      }
+    },
+    {
+      "id": "F",
+      "label": "Online AFHQ to Oxford Pet transfer, per-image lineage, and quality-gated remote-sensing controls",
+      "passed": true,
+      "evidence": {
+        "conditional_gan": {
+          "type": "scene_luminance_quantile",
+          "class_id": 0,
+          "class_name": "dark",
+          "thresholds": [
+            68.37890625,
+            89.423828125
+          ]
+        },
+        "conditional_gan_128": {
+          "FID": 273.33208715351367,
+          "KID": 0.18377705208901451,
+          "SSIM_nearest_mean": 0.43148289429749637,
+          "real_images": 200,
+          "generated_images": 200,
+          "feature_extractor": "torchvision Inception-v3 pool features",
+          "fid_covariance_method": "exact low-rank empirical covariance trace"
+        },
+        "conditional_gan_shipcrop_baseline": {
+          "FID": 320.53408939182214,
+          "KID": 0.24964203687245723,
+          "SSIM_nearest_mean": 0.4758920098101312,
+          "real_images": 200,
+          "generated_images": 200,
+          "feature_extractor": "torchvision Inception-v3 pool features",
+          "fid_covariance_method": "exact low-rank empirical covariance trace"
+        },
+        "oxford_pet_transfer": {
+          "protocol": {
+            "description": "Online NVIDIA AFHQ base weights versus Oxford-IIIT Pet fine-tuned checkpoints",
+            "generated_seeds": "0-63",
+            "generated_images_per_model": 64,
+            "real_validation_images_per_species": 64,
+            "truncation_psi": 0.7,
+            "training_kimg": 1,
+            "batch_size": 1,
+            "configuration": "paper512, ADA color, target=0.6, gamma=2, Freeze-D=4, mirror=true",
+            "metric_note": "FID and KID are batch distribution metrics. SSIM is nearest-real mean. The 64-vs-64 experiment is a controlled relative comparison, not a large-sample absolute FID benchmark."
+          },
+          "cat": {
+            "dataset": {
+              "total": 2400,
+              "train": 1920,
+              "validation": 480
+            },
+            "base_model_sha256": "f62fd750c51f649147ba355844833c0f2a37081f7c032194f52fd74a016c3a29",
+            "fine_tuned_checkpoint": "runs/generation/oxford_pet/cat/train_smoke/00003-oxford_cat_512-mirror-paper512-gamma2-kimg1-batch1-ada-target0.6-color-resumecustom-freezed4/network-snapshot-000001.pkl",
+            "fine_tuned_checkpoint_sha256": "9cbeb01a777789ae25ff3bc8d775ba1c9c562713734e50d200a12e192a61bc3e",
+            "elapsed_seconds": 1166.6392885999812,
+            "base": {
+              "FID": 116.05950171973933,
+              "KID": 0.04970168180599854,
+              "SSIM_nearest_mean": 0.22673549449217414
+            },
+            "fine_tuned": {
+              "FID": 115.11236547066592,
+              "KID": 0.047871645301351684,
+              "SSIM_nearest_mean": 0.23267215325267138
+            },
+            "relative_change_percent": {
+              "FID_lower": 0.816078,
+              "KID_lower": 3.682041,
+              "SSIM_higher": 2.618319
+            }
+          },
+          "dog": {
+            "dataset": {
+              "total": 4990,
+              "train": 3993,
+              "validation": 997
+            },
+            "base_model_sha256": "f124ff3f23206052473a7212cbc1f4e095a73c231500411e9c3b81a11eac3662",
+            "fine_tuned_checkpoint": "runs/generation/oxford_pet/dog/train_smoke/00000-oxford_dog_512-mirror-paper512-gamma2-kimg1-batch1-ada-target0.6-color-resumecustom-freezed4/network-snapshot-000001.pkl",
+            "fine_tuned_checkpoint_sha256": "a21735749a11889722a15c79e3c7eb98696e865b4c38a216c36f7bc69a5c3688",
+            "elapsed_seconds": 1180.4549658999895,
+            "base": {
+              "FID": 183.01726278491043,
+              "KID": 0.09270690650994018,
+              "SSIM_nearest_mean": 0.21870320797549692
+            },
+            "fine_tuned": {
+              "FID": 180.579321698069,
+              "KID": 0.08950778699729867,
+              "SSIM_nearest_mean": 0.22180002951740735
+            },
+            "relative_change_percent": {
+              "FID_lower": 1.332083,
+              "KID_lower": 3.450789,
+              "SSIM_higher": 1.415993
+            }
+          }
+        },
+        "oxford_pet_artifacts": {
+          "cat": {
+            "checkpoint": "runs/generation/oxford_pet/cat/train_smoke/00003-oxford_cat_512-mirror-paper512-gamma2-kimg1-batch1-ada-target0.6-color-resumecustom-freezed4/network-snapshot-000001.pkl",
+            "checkpoint_hash_verified": true,
+            "base_model_hash_verified": true,
+            "generation_provenance_records": 128,
+            "fine_tuned_generation_records": 64,
+            "performance_records": 128,
+            "per_image_quality_records": 64,
+            "quality": {
+              "FID": 115.11236547066592,
+              "KID": 0.047871645301351684,
+              "SSIM_nearest_mean": 0.23267215325267138,
+              "real_images": 64,
+              "generated_images": 64,
+              "per_image_metrics": "PROJECT_ROOT\\runs\\generation\\oxford_pet\\cat\\image_quality_metrics.jsonl",
+              "per_image_metrics_count": 64,
+              "SSIM_reference_images": 64,
+              "metric_semantics": "FID/KID are batch distribution metrics; per-image diagnostics are stored separately",
+              "feature_extractor": "torchvision Inception-v3 pool features",
+              "fid_covariance_method": "exact low-rank empirical covariance trace"
+            }
+          },
+          "dog": {
+            "checkpoint": "runs/generation/oxford_pet/dog/train_smoke/00000-oxford_dog_512-mirror-paper512-gamma2-kimg1-batch1-ada-target0.6-color-resumecustom-freezed4/network-snapshot-000001.pkl",
+            "checkpoint_hash_verified": true,
+            "base_model_hash_verified": true,
+            "generation_provenance_records": 128,
+            "fine_tuned_generation_records": 128,
+            "performance_records": 128,
+            "per_image_quality_records": 64,
+            "quality": {
+              "FID": 180.579321698069,
+              "KID": 0.08950778699729867,
+              "SSIM_nearest_mean": 0.22180002951740735,
+              "real_images": 64,
+              "generated_images": 64,
+              "per_image_metrics": "PROJECT_ROOT\\runs\\generation\\oxford_pet\\dog\\image_quality_metrics.jsonl",
+              "per_image_metrics_count": 64,
+              "SSIM_reference_images": 64,
+              "metric_semantics": "FID/KID are batch distribution metrics; per-image diagnostics are stored separately",
+              "feature_extractor": "torchvision Inception-v3 pool features",
+              "fid_covariance_method": "exact low-rank empirical covariance trace"
+            }
+          }
+        },
+        "checkpoint_hash_verified": true,
+        "production_style": {
+          "method": "paired full-resolution SSIM/PSNR plus exact OBB label hash audit",
+          "images_evaluated": 200,
+          "paired_SSIM_mean": 0.6031825048687471,
+          "paired_SSIM_p05": 0.38105700728338066,
+          "paired_PSNR_mean_db": 13.713223664628872,
+          "exact_label_matches": 200,
+          "exact_label_match_rate": 1.0,
+          "quality_gate_passed": true
+        },
+        "distribution": {
+          "FID": 276.74735872282815,
+          "KID": 0.22215245490258706,
+          "SSIM_nearest_mean": 0.40613658529093494,
+          "real_images": 200,
+          "generated_images": 200,
+          "feature_extractor": "torchvision Inception-v3 pool features",
+          "fid_covariance_method": "exact low-rank empirical covariance trace"
+        },
+        "gan_baseline": {
+          "FID": 363.4578510651775,
+          "KID": 0.26241112650706455,
+          "SSIM_nearest_mean": 0.532262267284081,
+          "real_images": 200,
+          "generated_images": 65,
+          "feature_extractor": "torchvision Inception-v3 pool features",
+          "fid_covariance_method": "exact low-rank empirical covariance trace"
+        },
+        "ui_batch_quality": {
+          "FID": 291.3727537651637,
+          "KID": 0.17694656087347926,
+          "SSIM_nearest_mean": 0.4605200587320063,
+          "real_images": 714,
+          "generated_images": 64,
+          "per_image_metrics": "PROJECT_ROOT\\runs\\generation\\hrsc_cgan_ship_crops_128_ui\\image_quality_metrics.jsonl",
+          "per_image_metrics_count": 64,
+          "SSIM_reference_images": 200,
+          "metric_semantics": "FID/KID are batch distribution metrics; per-image diagnostics are stored separately",
+          "feature_extractor": "torchvision Inception-v3 pool features",
+          "fid_covariance_method": "exact low-rank empirical covariance trace"
+        },
+        "ui_generation_provenance_records": 64,
+        "ui_per_image_quality_records": 64
+      }
+    },
+    {
+      "id": "UI",
+      "label": "Three result-focused PySide6 experiment pages plus a dedicated settings page",
+      "passed": true,
+      "evidence": {
+        "tabs": 4,
+        "experiment_pages": 3,
+        "dedicated_settings_page": true,
+        "oxford_pet_a_b_preset": true,
+        "smoke_test": {
+          "tabs": 4,
+          "experiment_pages": 3,
+          "settings_page_visible": true,
+          "settings_sections": 3,
+          "settings_section_index": 1,
+          "settings_group_count": 5,
+          "experiment_one_parameter_groups": 0,
+          "preset": "pet",
+          "segmentation_backend": "pet",
+          "pet_data": "data/processed/oxford_iiit_pet",
+          "pet_weights": "runs/segmentation/oxford_pet_train/best.pt",
+          "style_output": "runs/style/oxford_pet_ui_demo",
+          "style_references": {
+            "mosaic": "models\\style\\references\\mosaic.jpg",
+            "candy": "models\\style\\references\\candy.jpg",
+            "udnie": "models\\style\\references\\udnie.jpg",
+            "rain-princess": "models\\style\\references\\rain-princess.jpg",
+            "pointilism": "models\\style\\references\\pointilism.jpg"
+          },
+          "task_b_performance_visible": true,
+          "obb_preview_panels": 2,
+          "obb_original_preview": "data\\processed\\hrsc2016\\images\\test\\100000003.bmp",
+          "obb_result_preview": "runs\\hrsc\\predictions\\100000003_bmp_prediction.png",
+          "obb_input_folder": "data/processed/hrsc2016/images/test",
+          "obb_input_count": 453,
+          "obb_input_navigation_changed": true,
+          "obb_source_navigation_changed": true,
+          "obb_second_cached_result": "runs\\hrsc\\predictions\\100000005_bmp_prediction.png",
+          "obb_external_folder_switched": true,
+          "obb_external_image_selected": true,
+          "obb_analysis_mode_kept_input": true,
+          "obb_zoom_percent": 175,
+          "task_e_record_count": 872,
+          "task_e_single_pair_visible": true,
+          "task_e_navigation_changed": true,
+          "task_e_position": "2 / 872  100000001.bmp → 100000001_aug02.jpg",
+          "task_e_zoom_percent": 160,
+          "task_f_zoom_percent": 180,
+          "task_f_generated_count": 64,
+          "task_f_navigation_changed": true,
+          "task_f_position": "2 / 64  generated_00001.png",
+          "task_f_score_range": [
+            1,
+            5
+          ],
+          "task_f_provenance_visible": true,
+          "task_f_performance_visible": true,
+          "task_f_user_summary_not_raw_json": true,
+          "task_three_visible": true,
+          "task_e_scrollbars_stable": true,
+          "task_f_scrollbars_stable": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": "REPORT",
+      "label": "Complete LaTeX report with measured A-F results and Oxford Pet transfer comparison",
+      "passed": true,
+      "evidence": {
+        "latex": "PROJECT_ROOT\\output\\report\\智能计算综合实训_A-F_实验报告.tex",
+        "a_generated_fragment": "PROJECT_ROOT\\output\\report\\generated\\oxford_pet_a_results.tex",
+        "b_generated_fragment": "PROJECT_ROOT\\output\\report\\generated\\oxford_pet_b_results.tex"
+      }
+    }
+  ],
+  "runtime": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  }
+}

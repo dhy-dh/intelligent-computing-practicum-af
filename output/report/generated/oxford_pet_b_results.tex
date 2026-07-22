@@ -1,0 +1,21 @@
+
+\subsection{Oxford-IIIT Pet 全量批处理结果}
+
+任务 B 对 Oxford-IIIT Pet 的训练、验证目录全部执行一次前馈风格迁移，共 7390 张，未抽样替代。两个划分分别保存逐图耗时记录、输出路径、对比网格和汇总清单。
+
+\begin{table}[H]\centering
+\begin{tabularx}{\linewidth}{p{3.4cm}YY}
+\toprule
+\textbf{指标} & \textbf{train} & \textbf{val}\\
+\midrule
+实际处理图像 & 5913 & 1477\\
+平均前向耗时 & 5.99 ms/图 & 6.18 ms/图\\
+中位数前向耗时 & 5.64 ms/图 & 6.15 ms/图\\
+P95 前向耗时 & 8.70 ms/图 & 8.79 ms/图\\
+推理后端 & \multicolumn{2}{l}{ONNX Runtime CUDA}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\reportfig{runs/style/oxford_pet_train_mosaic/comparison_grid.png}{Oxford-IIIT Pet 训练划分批量风格迁移对比网格}
+\reportfig{runs/style/oxford_pet_val_mosaic/comparison_grid.png}{Oxford-IIIT Pet 验证划分批量风格迁移对比网格}
